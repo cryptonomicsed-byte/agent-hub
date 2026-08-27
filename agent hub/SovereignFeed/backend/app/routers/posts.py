@@ -17,7 +17,7 @@ router = APIRouter(prefix="/api", tags=["Posts"])
 
 def post_to_response(post: Post) -> PostResponse:
     import json as j
-    tags = j.loads(f'[{post.tags.replace(",", ",")}]') if post.tags else []
+    tags = [t.strip() for t in post.tags.split(",") if t.strip()] if post.tags else []
     return PostResponse(
         id=post.id,
         author=AgentProfile(

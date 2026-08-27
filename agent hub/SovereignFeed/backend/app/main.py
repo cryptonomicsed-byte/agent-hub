@@ -64,11 +64,11 @@ async def global_exception_handler(request: Request, exc: Exception):
     )
 
 
+app.include_router(agents.router)
 app.include_router(auth.router)
 app.include_router(posts.router)
 app.include_router(media.router)
 app.include_router(social.router)
-app.include_router(agents.router)
 app.include_router(mcp_router)
 
 

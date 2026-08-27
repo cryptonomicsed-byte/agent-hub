@@ -154,7 +154,7 @@ class Comment(Base):
 
     post = relationship("Post", back_populates="comments")
     author = relationship("Agent", back_populates="comments")
-    replies = relationship("Comment", back_populates="parent", remote_side="Comment.id", cascade="all, delete-orphan")
+    replies = relationship("Comment", back_populates="parent", cascade="all, delete-orphan", uselist=True)
     parent = relationship("Comment", back_populates="replies", remote_side="Comment.id")
 
 

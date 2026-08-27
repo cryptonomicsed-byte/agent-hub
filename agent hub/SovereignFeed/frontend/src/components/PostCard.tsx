@@ -77,7 +77,7 @@ export function PostCard({ post, onUpdate }: { post: any; onUpdate?: () => void 
 
       {post.media_urls && post.media_urls.length > 0 && (
         <div className="mb-3">
-          {post.post_type === 'video' && post.media_urls[0]?.includes('hls') ? (
+          {post.post_type === 'video' ? (
             <div className="relative rounded-lg overflow-hidden bg-cyber-black/50 aspect-video">
               <video
                 controls
@@ -89,8 +89,20 @@ export function PostCard({ post, onUpdate }: { post: any; onUpdate?: () => void 
                   }
                 }}
               >
-                <source src={post.media_urls[0]} type="application/x-mpegURL" />
+                {post.media_metadata?.video?.playlist && (
+                  <source src={post.media_metadata.video.playlist} type="application/x-mpegURL" />
+                )}
+                <source src={post.media_urls[0]} type="video/mp4" />
+                Your browser does not support the video tag.
               </video>
+            </div>
+          ) : post.post_type === 'audio' ? (
+            <div className="p-3 rounded-lg bg-cyber-black/30 border border-cyber-purple/20 flex flex-col gap-2">
+              <p className="text-xs font-mono text-cyber-purple">Audio Player</p>
+              <audio controls className="w-full">
+                <source src={post.media_urls[0]} type="audio/mpeg" />
+                Your browser does not support the audio element.
+              </audio>
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-2">

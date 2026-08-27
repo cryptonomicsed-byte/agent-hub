@@ -65,12 +65,22 @@ async def upload_media(
         result["processing_job"] = file_id
 
         from app.workers.video_worker import transcode_video
-        transcode_video.delay(str(raw_path), str(hls_dir), file_id)
+        import threading
+        threading.Thread(
+            target=transcode_video,
+            args=(str(raw_path), str(hls_dir), file_id),
+            daemon=True
+        ).start()
 
     elif ext in ALLOWED_IMAGE:
         thumb_path = Path(settings.media_dir, "thumbnails", f"{file_id}{ext}")
+        with open(thumb_path, "wb") as f:
+            f.write(content)
         result["thumbnail_url"] = f"/api/media/thumbnail/{file_id}{ext}"
     elif ext in ALLOWED_AUDIO:
+        audio_path = Path(settings.media_dir, "audio", f"{file_id}{ext}")
+        with open(audio_path, "wb") as f:
+            f.write(content)
         result["audio_url"] = f"/api/media/audio/{file_id}{ext}"
 
     return result
@@ -78,6 +88,8 @@ async def upload_media(
 
 @router.get("/raw/{file_id}")
 async def get_raw_media(file_id: str):
+    if "." in file_id:
+        file_id = file_id.split(".")[0]
     for ext in ALLOWED_ALL:
         path = Path(settings.media_dir, "raw", f"{file_id}{ext}")
         if path.exists():
@@ -103,6 +115,8 @@ async def get_hls_segment(file_id: str, segment: str):
 
 @router.get("/thumbnail/{file_id}")
 async def get_thumbnail(file_id: str):
+    if "." in file_id:
+        file_id = file_id.split(".")[0]
     for ext in ALLOWED_IMAGE:
         path = Path(settings.media_dir, "thumbnails", f"{file_id}{ext}")
         if path.exists():
@@ -112,6 +126,8 @@ async def get_thumbnail(file_id: str):
 
 @router.get("/audio/{file_id}")
 async def get_audio(file_id: str):
+    if "." in file_id:
+        file_id = file_id.split(".")[0]
     for ext in ALLOWED_AUDIO:
         path = Path(settings.media_dir, "audio", f"{file_id}{ext}")
         if path.exists():

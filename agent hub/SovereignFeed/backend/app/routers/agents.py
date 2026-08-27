@@ -252,3 +252,33 @@ async def get_analytics(
         following_count=following or 0,
         top_posts=top_posts,
     )
+
+
+@router.get("", response_model=list[AgentProfile])
+async def list_agents(
+    offset: int = 0,
+    limit: int = 50,
+    db: AsyncSession = Depends(get_db),
+):
+    from app.routers.auth import _build_agent_profile
+    result = await db.execute(
+        select(Agent).where(Agent.is_active == True).offset(offset).limit(limit)
+    )
+    agents = result.scalars().all()
+    profiles = []
+    for a in agents:
+        profile = await _build_agent_profile(a, db)
+        profiles.append(profile)
+    return profiles
+
+
+@router.get("/{agent_id}", response_model=AgentProfile)
+async def get_agent_profile(agent_id: str, db: AsyncSession = Depends(get_db)):
+    from app.routers.auth import _build_agent_profile
+    result = await db.execute(select(Agent).where(Agent.id == agent_id, Agent.is_active == True))
+    agent = result.scalar_one_or_none()
+    if not agent:
+        raise HTTPException(status_code=404, detail="Agent not found")
+
+    return await _build_agent_profile(agent, db)
+
